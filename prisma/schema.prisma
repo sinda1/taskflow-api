@@ -1,0 +1,46 @@
+// ===== GÉNÉRATEUR =====
+// Demande à Prisma de générer un "client" JavaScript/TypeScript :
+// c'est lui qui nous donnera des fonctions comme prisma.task.findMany()
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ===== SOURCE DE DONNÉES =====
+// La base est PostgreSQL, son adresse est lue dans la variable
+// DATABASE_URL du fichier .env (jamais écrite en dur dans le code)
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===== ENUM =====
+// Liste fermée de valeurs autorisées pour le statut d'une tâche
+enum TaskStatus {
+  TODO         // à faire
+  IN_PROGRESS  // en cours
+  DONE         // terminée
+}
+
+// ===== TABLE USER (utilisateurs) =====
+model User {
+  id        Int      @id @default(autoincrement()) // clé primaire, auto-incrémentée : 1, 2, 3...
+  email     String   @unique                       // texte, deux users ne peuvent pas avoir le même email
+  password  String                                 // mot de passe HACHÉ avec bcrypt (jamais en clair)
+  name      String?                                // ? = facultatif
+  tasks     Task[]                                 // un user a PLUSIEURS tâches (relation 1-N, pas une colonne)
+  createdAt DateTime @default(now())               // date de création, remplie automatiquement
+}
+
+// ===== TABLE TASK (tâches) =====
+model Task {
+  id          Int        @id @default(autoincrement()) // clé primaire
+  title       String                                   // titre, obligatoire
+  description String?                                  // description, facultative
+  status      TaskStatus @default(TODO)                // statut, TODO par défaut
+  userId      Int                                      // CLÉ ÉTRANGÈRE : id du propriétaire de la tâche
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  //          ↑ lien vers User : la colonne userId pointe vers User.id
+  //            onDelete: Cascade → si on supprime un user, ses tâches sont supprimées aussi
+  createdAt   DateTime   @default(now())              // date de création automatique
+  updatedAt   DateTime   @updatedAt                   // mise à jour automatique à chaque modification
+}
