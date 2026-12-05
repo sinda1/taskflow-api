@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
 
 // Le module RACINE : il assemble tous les modules de l'application
 @Module({
@@ -12,6 +13,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ConfigModule.forRoot({ isGlobal: true }),
     // Connexion à la base de données (module global)
     PrismaModule,
+    AuthModule,
   ],
   // Contrôleurs : reçoivent les requêtes HTTP
   controllers: [AppController],
